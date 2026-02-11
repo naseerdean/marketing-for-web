@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase Two Financial Planning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+ --bg:#0f172a;
+ --panel:#1e293b;
+ --text:#f1f5f9;
+ --muted:#cbd5e1;
+ --gold:#c8a75d;
+ --danger:#ef4444;
+ --ok:#22c55e;
+}
+body{margin:0;font-family:Inter;background:var(--bg);color:var(--text);}
+section{padding:80px 20px;max-width:1100px;margin:auto;}
+h1,h2{font-family:'Playfair Display',serif;}
+.hero{background:linear-gradient(rgba(15,23,42,.9),rgba(15,23,42,.9)),
+url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=60');
+background-size:cover;background-position:center;text-align:center;padding:140px 20px;}
+.btn{background:var(--gold);color:#0f172a;padding:14px 28px;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-top:20px;}
+.card{background:var(--panel);padding:25px;border-radius:14px;margin-top:20px;}
+input{width:100%;padding:10px;margin:8px 0 15px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:var(--text);}
+.hidden{display:none;}
+.footer{text-align:center;padding:30px;font-size:12px;background:#0b1120;color:#94a3b8;}
+canvas{background:#fff;border-radius:12px;padding:10px;}
+.alert-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);padding:14px;border-radius:12px;margin-top:15px;color:#fecaca;}
+.alert-ok{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);padding:14px;border-radius:12px;margin-top:15px;color:#bbf7d0;}
+</style>
+</head>
+<body>
+
+<section class="hero">
+<h1>Will Your Retirement Survive Phase Two?</h1>
+<p>Most retirement plans assume steady withdrawals. Few are structured for rising later‑life costs.</p>
+<button class="btn" onclick="document.getElementById('calculator').scrollIntoView({behavior:'smooth'})">
+Stress Test My Plan
+</button>
+</section>
+
+<section>
+<h2>The Structural Problem</h2>
+<div class="card">
+<p>Retirement is not one phase.</p>
+<p>There is an early active phase — and often a later phase where costs rise significantly.</p>
+<p>If withdrawals exceed sustainable returns, capital erosion accelerates.</p>
+<p><strong>Structure determines whether your plan survives.</strong></p>
+</div>
+</section>
+
+<section id="calculator">
+<h2>Your Assumptions</h2>
+<div class="card">
+
+<label>Current Age</label>
+<input type="number" id="age" value="67">
+
+<label>Total Invested Assets (£)</label>
+<input type="number" id="assets" value="600000">
+
+<label>Current Annual Spending (£)</label>
+<input type="number" id="spend1" value="35000">
+
+<label>Later-Life Annual Spending (£)</label>
+<input type="number" id="spend2" value="100000">
+
+<label>Phase 1 Duration (Years)</label>
+<input type="number" id="phaseYears" value="8">
+
+<label>Expected Net Return (%)</label>
+<input type="number" id="return" value="4">
+
+<label>Inflation (%)</label>
+<input type="number" id="inflation" value="3">
+
+<label>Target Income You Believe You’ll Need Later (£ optional)</label>
+<input type="number" id="targetLater">
+
+<button type="button" class="btn" onclick="runModel()">Run Analysis</button>
+
+</div>
+</section>
+
+<section id="results" class="hidden">
+<h2>Your Structural Outcome</h2>
+<div class="card">
+<canvas id="chart"></canvas>
+<div id="analysisText"></div>
+<button class="btn" onclick="document.getElementById('lead').scrollIntoView({behavior:'smooth'})">
+Discuss My Plan
+</button>
+</div>
+</section>
+
+<section id="lead" class="hidden">
+<h2>Request a Structured Review</h2>
+<div class="card">
+<form action="https://formsubmit.co/naseer@blueyonder.co.uk" method="POST">
+<input type="hidden" name="_subject" value="New Phase Two Enquiry">
+<input type="hidden" name="_captcha" value="false">
+
+<label>Your Name</label>
+<input type="text" name="Name" required>
+
+<label>Email</label>
+<input type="email" name="Email" required>
+
+<label>Primary Concern</label>
+<input type="text" name="Concern">
+
+<button type="submit" class="btn">Send Request</button>
+</form>
+</div>
+</section>
+
+<div class="footer">
+Illustrative modelling only. Not personal financial advice. Investment values can fall as well as rise.
+</div>
+
+<script>
+function runModel(){
+
+let age=parseFloat(document.getElementById("age").value||0);
+let assets=parseFloat(document.getElementById("assets").value||0);
+let spend1=parseFloat(document.getElementById("spend1").value||0);
+let spend2=parseFloat(document.getElementById("spend2").value||0);
+let phaseYears=parseInt(document.getElementById("phaseYears").value||8);
+let r=parseFloat(document.getElementById("return").value||0)/100;
+let inflation=parseFloat(document.getElementById("inflation").value||0)/100;
+
+let balance=assets;
+let balances=[];
+let labels=[];
+let years=0;
+
+for(let i=0;i<40;i++){
+let spending=(i<phaseYears?spend1:spend2)*Math.pow(1+inflation,i);
+balance=balance*(1+r)-spending;
+if(balance<0) balance=0;
+balances.push(balance);
+labels.push("Year "+(i+1));
+if(balance>0) years++;
+if(balance===0) break;
+}
+
+let depletionAge=age+years;
+
+let analysis=document.getElementById("analysisText");
+analysis.innerHTML="";
+
+if(years<15){
+analysis.innerHTML=`
+<div class="alert-danger">
+<strong>Structural Mismatch Identified</strong><br><br>
+Under these assumptions, capital may deplete around age ${depletionAge}.<br>
+Later-life withdrawals require a higher sustainable rate than projected returns support.<br><br>
+Without structural planning, this may require reducing spending or drawing capital aggressively.
+</div>`;
+}
+else if(years<25){
+analysis.innerHTML=`
+<div class="alert-danger">
+Moderate structural vulnerability detected.<br>
+Later-life spending materially impacts sustainability beyond age ${depletionAge}.
+</div>`;
+}
+else{
+analysis.innerHTML=`
+<div class="alert-ok">
+Under current assumptions, the plan shows lower structural vulnerability.<br>
+However, sequence risk and care duration remain key uncertainties.
+</div>`;
+}
+
+document.getElementById("results").classList.remove("hidden");
+document.getElementById("lead").classList.remove("hidden");
+
+let ctx=document.getElementById("chart");
+new Chart(ctx,{
+type:'line',
+data:{labels:labels,datasets:[{data:balances,borderColor:"#c8a75d",fill:true,backgroundColor:"rgba(200,167,93,.2)"}]},
+options:{plugins:{legend:{display:false}}}
+});
+
+}
+</script>
+
+</body>
+</html>
