@@ -1,194 +1,900 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Phase Two Financial Planning</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>Two-Phase Retirement Drawdown | Canaccord Wealth</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{
- --bg:#0f172a;
- --panel:#1e293b;
- --text:#f1f5f9;
- --muted:#cbd5e1;
- --gold:#c8a75d;
- --danger:#ef4444;
- --ok:#22c55e;
+:root {
+  --navy: #0D1F4E;
+  --navy-light: #1A3372;
+  --navy-mid: #142B63;
+  --gold: #C9963E;
+  --gold-light: #E8B862;
+  --teal: #1A7A8A;
+  --white: #FFFFFF;
+  --off-white: #F7F5F0;
+  --cream: #F2EDE4;
+  --grey-light: #E8ECF2;
+  --grey-mid: #9AAABF;
+  --grey-text: #4A5568;
+  --red: #C0392B;
+  --green: #1A6B3C;
+  --phase1: #1A7A8A;
+  --phase2: #C9963E;
 }
-body{margin:0;font-family:Inter;background:var(--bg);color:var(--text);}
-section{padding:80px 20px;max-width:1100px;margin:auto;}
-h1,h2{font-family:'Playfair Display',serif;}
-.hero{background:linear-gradient(rgba(15,23,42,.9),rgba(15,23,42,.9)),
-url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=60');
-background-size:cover;background-position:center;text-align:center;padding:140px 20px;}
-.btn{background:var(--gold);color:#0f172a;padding:14px 28px;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-top:20px;}
-.card{background:var(--panel);padding:25px;border-radius:14px;margin-top:20px;}
-input{width:100%;padding:10px;margin:8px 0 15px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:var(--text);}
-.hidden{display:none;}
-.footer{text-align:center;padding:30px;font-size:12px;background:#0b1120;color:#94a3b8;}
-canvas{background:#fff;border-radius:12px;padding:10px;}
-.alert-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);padding:14px;border-radius:12px;margin-top:15px;color:#fecaca;}
-.alert-ok{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);padding:14px;border-radius:12px;margin-top:15px;color:#bbf7d0;}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--off-white);
+  color: var(--navy);
+  min-height: 100vh;
+}
+
+/* ── Header ──────────────────────────────────── */
+.header {
+  background: var(--navy);
+  padding: 0;
+  border-bottom: 3px solid var(--gold);
+}
+.header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+}
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.02em;
+}
+.brand-sub {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.header-title {
+  text-align: right;
+}
+.header-title h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  color: var(--white);
+  font-weight: 400;
+  font-style: italic;
+}
+.header-title p {
+  font-size: 10px;
+  color: var(--grey-mid);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ── Layout ──────────────────────────────────── */
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Panel ──────────────────────────────────── */
+.panel {
+  background: var(--white);
+  border-radius: 6px;
+  border: 1px solid var(--grey-light);
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(13,31,78,0.06);
+}
+.panel-header {
+  background: var(--navy);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--white);
+}
+.panel-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.panel-body { padding: 20px; }
+
+/* ── Input Groups ──────────────────────────── */
+.section-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--cream);
+}
+.section-label:first-child { margin-top: 0; }
+
+.field {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--grey-text);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-prefix {
+  position: absolute;
+  left: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  pointer-events: none;
+  z-index: 1;
+}
+.input-suffix {
+  position: absolute;
+  right: 10px;
+  font-size: 12px;
+  color: var(--grey-mid);
+  pointer-events: none;
+}
+input[type="number"] {
+  width: 100%;
+  padding: 8px 28px 8px 10px;
+  border: 1.5px solid var(--grey-light);
+  border-radius: 4px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+  background: var(--off-white);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(26,122,138,0.12);
+  background: var(--white);
+}
+.has-prefix input { padding-left: 22px; }
+.has-suffix input { padding-right: 32px; }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+.toggle-row label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--grey-text);
+}
+.toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--grey-light);
+  border-radius: 22px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; top: 3px;
+  background: var(--white);
+  border-radius: 50%;
+  transition: 0.3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle input:checked + .toggle-slider { background: var(--teal); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+.calc-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  border-radius: 4px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  margin-top: 18px;
+  transition: background 0.2s, transform 0.1s;
+}
+.calc-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+.calc-btn:active { transform: translateY(0); }
+
+/* ── Right Column ────────────────────────── */
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* ── KPI Cards ───────────────────────────── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.kpi {
+  background: var(--white);
+  border-radius: 6px;
+  border: 1px solid var(--grey-light);
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(13,31,78,0.05);
+}
+.kpi-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grey-mid);
+  margin-bottom: 6px;
+}
+.kpi-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1;
+}
+.kpi-sub {
+  font-size: 10px;
+  color: var(--grey-mid);
+  margin-top: 4px;
+}
+.kpi.positive .kpi-value { color: var(--green); }
+.kpi.negative .kpi-value { color: var(--red); }
+.kpi.accent { border-top: 3px solid var(--gold); }
+
+/* ── Chart Area ──────────────────────────── */
+.chart-panel { background: var(--white); border-radius: 6px; border: 1px solid var(--grey-light); padding: 20px; box-shadow: 0 2px 12px rgba(13,31,78,0.06); }
+.chart-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.chart-panel-header h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.legend {
+  display: flex;
+  gap: 16px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--grey-text);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+canvas { width: 100% !important; }
+
+/* ── Table ───────────────────────────────── */
+.table-panel { background: var(--white); border-radius: 6px; border: 1px solid var(--grey-light); overflow: hidden; box-shadow: 0 2px 12px rgba(13,31,78,0.05); }
+.table-panel-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--grey-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.table-panel-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: var(--navy); }
+.table-scroll { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+thead th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 9px 12px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+thead th:first-child { text-align: left; }
+tbody tr:nth-child(even) { background: var(--off-white); }
+tbody tr.phase2-row { background: rgba(201,150,62,0.05); }
+tbody tr.depleted { background: rgba(192,57,43,0.07); color: var(--red); }
+tbody td {
+  padding: 8px 12px;
+  text-align: right;
+  color: var(--grey-text);
+  border-bottom: 1px solid var(--grey-light);
+  font-variant-numeric: tabular-nums;
+}
+tbody td:first-child { text-align: left; font-weight: 600; color: var(--navy); }
+.phase-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.phase1-badge { background: rgba(26,122,138,0.12); color: var(--teal); }
+.phase2-badge { background: rgba(201,150,62,0.15); color: #9A6A1A; }
+.depleted-badge { background: rgba(192,57,43,0.12); color: var(--red); }
+
+/* ── Footer ──────────────────────────────── */
+.footer {
+  background: var(--navy);
+  color: var(--grey-mid);
+  font-size: 9px;
+  line-height: 1.6;
+  padding: 16px 32px;
+  border-top: 2px solid var(--gold);
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* ── Disclaimer ──────────────────────────── */
+.disclaimer {
+  background: rgba(13,31,78,0.04);
+  border: 1px solid rgba(13,31,78,0.1);
+  border-radius: 4px;
+  padding: 10px 14px;
+  font-size: 9.5px;
+  color: var(--grey-text);
+  line-height: 1.5;
+  margin-top: 4px;
+}
 </style>
 </head>
 <body>
 
-<section class="hero">
-<h1>Will Your Retirement Survive Phase Two?</h1>
-<p>Most retirement plans assume steady withdrawals. Few are structured for rising later‑life costs.</p>
-<button class="btn" onclick="document.getElementById('calculator').scrollIntoView({behavior:'smooth'})">
-Stress Test My Plan
-</button>
-</section>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-name">Canaccord Wealth</span>
+      <span class="brand-sub">Structured Retirement Advisory</span>
+    </div>
+    <div class="header-title">
+      <h1>Two-Phase Retirement Drawdown Modeller</h1>
+      <p>Target Net Income Mode — Professional Client Tool</p>
+    </div>
+  </div>
+</header>
 
-<section>
-<h2>The Structural Problem</h2>
-<div class="card">
-<p>Retirement is not one phase.</p>
-<p>There is an early active phase — and often a later phase where costs rise significantly.</p>
-<p>If withdrawals exceed sustainable returns, capital erosion accelerates.</p>
-<p><strong>Structure determines whether your plan survives.</strong></p>
+<div class="container">
+
+  <!-- LEFT: Inputs -->
+  <aside>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot"></div>
+        <h2>Client Assumptions</h2>
+      </div>
+      <div class="panel-body">
+
+        <div class="section-label">Capital & Timeline</div>
+
+        <div class="field">
+          <label>Starting Capital (£)</label>
+          <div class="input-wrap has-prefix">
+            <span class="input-prefix">£</span>
+            <input type="number" id="capital" value="500000" min="0" step="10000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tax-Free Cash / PCLS (£)</label>
+          <div class="input-wrap has-prefix">
+            <span class="input-prefix">£</span>
+            <input type="number" id="pcls" value="0" min="0" step="1000">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Start Age</label>
+            <div class="input-wrap">
+              <input type="number" id="startAge" value="65" min="50" max="90">
+            </div>
+          </div>
+          <div class="field">
+            <label>Total Years</label>
+            <div class="input-wrap">
+              <input type="number" id="totalYears" value="29" min="5" max="50">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Care Start Age (Phase 2)</label>
+          <div class="input-wrap">
+            <input type="number" id="careAge" value="75" min="55" max="100">
+          </div>
+        </div>
+
+        <div class="section-label">Target Net Spending</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Phase 1 (Year 1, £)</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">£</span>
+              <input type="number" id="spendP1" value="20000" min="0" step="1000">
+            </div>
+          </div>
+          <div class="field">
+            <label>Phase 2 (Year 1, £)</label>
+            <div class="input-wrap has-prefix">
+              <span class="input-prefix">£</span>
+              <input type="number" id="spendP2" value="50000" min="0" step="1000">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Tax Rate Phase 1</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="taxP1" value="20" min="0" max="60" step="1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tax Rate Phase 2</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="taxP2" value="20" min="0" max="60" step="1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">State Pension</div>
+
+        <div class="field">
+          <label>State Pension (£, Year 1)</label>
+          <div class="input-wrap has-prefix">
+            <span class="input-prefix">£</span>
+            <input type="number" id="statePension" value="10600" min="0" step="100">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>State Pension Age</label>
+            <div class="input-wrap">
+              <input type="number" id="statePensionAge" value="67" min="60" max="80">
+            </div>
+          </div>
+          <div class="field">
+            <label>SP Tax Rate</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="statePensionTax" value="20" min="0" max="60" step="1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Indexation & Returns</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Phase 1 Inflation</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="inflP1" value="2.5" min="0" max="15" step="0.1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Phase 2 Inflation</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="inflP2" value="4.0" min="0" max="15" step="0.1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>SP Indexation</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="inflSP" value="2.5" min="0" max="15" step="0.1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Gross Return</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="grossReturn" value="5.0" min="0" max="20" step="0.1">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Annual Fees</label>
+          <div class="input-wrap has-suffix">
+            <input type="number" id="fees" value="0.5" min="0" max="5" step="0.05">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label>Reinvest Surplus Income</label>
+          <label class="toggle">
+            <input type="checkbox" id="reinvest" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <button class="calc-btn" onclick="calculate()">Calculate Projection ›</button>
+
+        <div class="disclaimer" style="margin-top:16px;">
+          This model is for illustrative purposes only. Investment values can fall as well as rise. Past performance is not a reliable indicator of future results. Not financial advice.
+        </div>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: Results -->
+  <div class="right-col">
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi accent" id="kpi-final">
+        <div class="kpi-label">Final Balance</div>
+        <div class="kpi-value" id="kv-final">—</div>
+        <div class="kpi-sub" id="ks-final">Run projection</div>
+      </div>
+      <div class="kpi" id="kpi-depletion">
+        <div class="kpi-label">Fund Lasts To Age</div>
+        <div class="kpi-value" id="kv-depletion">—</div>
+        <div class="kpi-sub" id="ks-depletion">Depletion point</div>
+      </div>
+      <div class="kpi" id="kpi-income">
+        <div class="kpi-label">Total Net Income</div>
+        <div class="kpi-value" id="kv-income">—</div>
+        <div class="kpi-sub" id="ks-income">Lifetime (net of tax)</div>
+      </div>
+      <div class="kpi" id="kpi-reinvested">
+        <div class="kpi-label">Surplus Reinvested</div>
+        <div class="kpi-value" id="kv-reinvested">—</div>
+        <div class="kpi-sub" id="ks-reinvested">Total compounded back</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-panel">
+      <div class="chart-panel-header">
+        <h3>Portfolio Balance Over Time</h3>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Phase 1 (Active Retirement)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Phase 2 (Care Phase)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Depleted</div>
+        </div>
+      </div>
+      <canvas id="chart" height="220"></canvas>
+    </div>
+
+    <!-- Withdrawal Chart -->
+    <div class="chart-panel">
+      <div class="chart-panel-header">
+        <h3>Annual Gross Withdrawal Required</h3>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Phase 1</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Phase 2</div>
+        </div>
+      </div>
+      <canvas id="chart2" height="160"></canvas>
+    </div>
+
+    <!-- Table -->
+    <div class="table-panel">
+      <div class="table-panel-header">
+        <h3>Year-by-Year Projection</h3>
+        <span style="font-size:10px;color:var(--grey-mid);">Scroll to view all years</span>
+      </div>
+      <div class="table-scroll">
+        <table id="proj-table">
+          <thead>
+            <tr>
+              <th>Year / Age</th>
+              <th>Phase</th>
+              <th>Opening Balance</th>
+              <th>Target Net Spend</th>
+              <th>SP Net</th>
+              <th>Required Gross W/D</th>
+              <th>Net Return</th>
+              <th>Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--grey-mid)">Run the projection to see results</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
 </div>
-</section>
 
-<section id="calculator">
-<h2>Your Assumptions</h2>
-<div class="card">
+<footer class="footer">
+  Canaccord Wealth is a trading name of Canaccord Genuity Wealth Limited (CGWL), authorised and regulated by the Financial Conduct Authority (reference 194927). 
+  Registered in England & Wales at 88 Wood Street, London EC2V 7QR. Investment involves risk. This tool is for professional and client illustration purposes only and does not constitute financial advice.
+  The value of investments and income from them can go down as well as up. &copy; 2026 Canaccord Genuity Group Inc.
+</footer>
 
-<label>Current Age</label>
-<input type="number" id="age" value="67">
-
-<label>Total Invested Assets (£)</label>
-<input type="number" id="assets" value="600000">
-
-<label>Current Annual Spending (£)</label>
-<input type="number" id="spend1" value="35000">
-
-<label>Later-Life Annual Spending (£)</label>
-<input type="number" id="spend2" value="100000">
-
-<label>Phase 1 Duration (Years)</label>
-<input type="number" id="phaseYears" value="8">
-
-<label>Expected Net Return (%)</label>
-<input type="number" id="return" value="4">
-
-<label>Inflation (%)</label>
-<input type="number" id="inflation" value="3">
-
-<label>Target Income You Believe You’ll Need Later (£ optional)</label>
-<input type="number" id="targetLater">
-
-<button type="button" class="btn" onclick="runModel()">Run Analysis</button>
-
-</div>
-</section>
-
-<section id="results" class="hidden">
-<h2>Your Structural Outcome</h2>
-<div class="card">
-<canvas id="chart"></canvas>
-<div id="analysisText"></div>
-<button class="btn" onclick="document.getElementById('lead').scrollIntoView({behavior:'smooth'})">
-Discuss My Plan
-</button>
-</div>
-</section>
-
-<section id="lead" class="hidden">
-<h2>Request a Structured Review</h2>
-<div class="card">
-<form action="https://formsubmit.co/naseer@blueyonder.co.uk" method="POST">
-<input type="hidden" name="_subject" value="New Phase Two Enquiry">
-<input type="hidden" name="_captcha" value="false">
-
-<label>Your Name</label>
-<input type="text" name="Name" required>
-
-<label>Email</label>
-<input type="email" name="Email" required>
-
-<label>Primary Concern</label>
-<input type="text" name="Concern">
-
-<button type="submit" class="btn">Send Request</button>
-</form>
-</div>
-</section>
-
-<div class="footer">
-Illustrative modelling only. Not personal financial advice. Investment values can fall as well as rise.
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-function runModel(){
+let balanceChart = null;
+let withdrawalChart = null;
 
-let age=parseFloat(document.getElementById("age").value||0);
-let assets=parseFloat(document.getElementById("assets").value||0);
-let spend1=parseFloat(document.getElementById("spend1").value||0);
-let spend2=parseFloat(document.getElementById("spend2").value||0);
-let phaseYears=parseInt(document.getElementById("phaseYears").value||8);
-let r=parseFloat(document.getElementById("return").value||0)/100;
-let inflation=parseFloat(document.getElementById("inflation").value||0)/100;
-
-let balance=assets;
-let balances=[];
-let labels=[];
-let years=0;
-
-for(let i=0;i<40;i++){
-let spending=(i<phaseYears?spend1:spend2)*Math.pow(1+inflation,i);
-balance=balance*(1+r)-spending;
-if(balance<0) balance=0;
-balances.push(balance);
-labels.push("Year "+(i+1));
-if(balance>0) years++;
-if(balance===0) break;
+function fmt(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return '£' + Math.round(v).toLocaleString('en-GB');
 }
 
-let depletionAge=age+years;
-
-let analysis=document.getElementById("analysisText");
-analysis.innerHTML="";
-
-if(years<15){
-analysis.innerHTML=`
-<div class="alert-danger">
-<strong>Structural Mismatch Identified</strong><br><br>
-Under these assumptions, capital may deplete around age ${depletionAge}.<br>
-Later-life withdrawals require a higher sustainable rate than projected returns support.<br><br>
-Without structural planning, this may require reducing spending or drawing capital aggressively.
-</div>`;
-}
-else if(years<25){
-analysis.innerHTML=`
-<div class="alert-danger">
-Moderate structural vulnerability detected.<br>
-Later-life spending materially impacts sustainability beyond age ${depletionAge}.
-</div>`;
-}
-else{
-analysis.innerHTML=`
-<div class="alert-ok">
-Under current assumptions, the plan shows lower structural vulnerability.<br>
-However, sequence risk and care duration remain key uncertainties.
-</div>`;
+function fmtK(v) {
+  if (Math.abs(v) >= 1000000) return '£' + (v/1000000).toFixed(2) + 'm';
+  if (Math.abs(v) >= 1000) return '£' + Math.round(v/1000) + 'k';
+  return fmt(v);
 }
 
-document.getElementById("results").classList.remove("hidden");
-document.getElementById("lead").classList.remove("hidden");
+function calculate() {
+  const capital = +document.getElementById('capital').value;
+  const pcls = +document.getElementById('pcls').value;
+  const startAge = +document.getElementById('startAge').value;
+  const totalYears = +document.getElementById('totalYears').value;
+  const careAge = +document.getElementById('careAge').value;
+  const spendP1 = +document.getElementById('spendP1').value;
+  const spendP2 = +document.getElementById('spendP2').value;
+  const taxP1 = +document.getElementById('taxP1').value / 100;
+  const taxP2 = +document.getElementById('taxP2').value / 100;
+  const statePension = +document.getElementById('statePension').value;
+  const statePensionAge = +document.getElementById('statePensionAge').value;
+  const statePensionTax = +document.getElementById('statePensionTax').value / 100;
+  const inflP1 = +document.getElementById('inflP1').value / 100;
+  const inflP2 = +document.getElementById('inflP2').value / 100;
+  const inflSP = +document.getElementById('inflSP').value / 100;
+  const grossReturn = +document.getElementById('grossReturn').value / 100;
+  const fees = +document.getElementById('fees').value / 100;
+  const reinvest = document.getElementById('reinvest').checked ? 1 : 0;
 
-let ctx=document.getElementById("chart");
-new Chart(ctx,{
-type:'line',
-data:{labels:labels,datasets:[{data:balances,borderColor:"#c8a75d",fill:true,backgroundColor:"rgba(200,167,93,.2)"}]},
-options:{plugins:{legend:{display:false}}}
-});
+  const netReturn = grossReturn - fees;
+  const investable = capital - pcls;
 
+  const careStartYearIdx = careAge - startAge + 1;
+  const spStartYearIdx = statePensionAge - startAge + 1;
+
+  let rows = [];
+  let balance = investable;
+  let depleted = false;
+  let depletionAge = null;
+  let totalNetIncome = 0;
+  let totalReinvested = 0;
+
+  for (let yr = 1; yr <= totalYears; yr++) {
+    const age = startAge + yr - 1;
+    const phase = yr >= careStartYearIdx ? 'Phase 2' : 'Phase 1';
+    const taxRate = phase === 'Phase 2' ? taxP2 : taxP1;
+    const spendBase = phase === 'Phase 2' ? spendP2 : spendP1;
+    const inflRate = phase === 'Phase 2' ? inflP2 : inflP1;
+
+    // Phase exponent: years since phase started
+    const phaseStartYr = phase === 'Phase 2' ? careStartYearIdx : 1;
+    const spendExp = yr - phaseStartYr;
+    const inflFactor = Math.pow(1 + inflRate, spendExp);
+    const targetNetSpend = spendBase * inflFactor;
+
+    // State pension
+    let spGross = 0;
+    if (yr >= spStartYearIdx) {
+      const spExp = yr - spStartYearIdx;
+      spGross = statePension * Math.pow(1 + inflSP, spExp);
+    }
+    const spNet = spGross * (1 - statePensionTax);
+
+    // How much net needed from portfolio
+    const netFromPort = Math.max(0, targetNetSpend - spNet);
+    const requiredGrossWD = balance <= 0 ? 0 : (netFromPort / (1 - taxRate));
+    const drawdownTax = requiredGrossWD * taxRate;
+    const netDrawdown = requiredGrossWD - drawdownTax;
+
+    const totalNetIncomeTh = netDrawdown + spNet;
+    const surplusNet = Math.max(0, totalNetIncomeTh - targetNetSpend);
+    const reinvestedSurplus = reinvest ? surplusNet : 0;
+
+    const balAfterWD = balance - requiredGrossWD;
+    const investReturn = balAfterWD * netReturn;
+    const closingBalance = balAfterWD + investReturn + reinvestedSurplus;
+
+    if (!depleted && closingBalance < 0) {
+      depletionAge = age;
+      depleted = true;
+    }
+
+    totalNetIncome += totalNetIncomeTh;
+    totalReinvested += reinvestedSurplus;
+
+    rows.push({
+      yr, age, phase, opening: balance, targetNetSpend, spNet,
+      requiredGrossWD, investReturn, closing: closingBalance,
+      depleted: closingBalance < 0
+    });
+
+    balance = closingBalance;
+  }
+
+  const finalBalance = rows[rows.length - 1].closing;
+
+  // ── KPIs ────────────────────────────────────
+  const kvFinal = document.getElementById('kv-final');
+  const kiDepl = document.getElementById('kpi-depletion');
+  kvFinal.textContent = fmtK(finalBalance);
+  kvFinal.parentElement.className = 'kpi accent ' + (finalBalance >= 0 ? 'positive' : 'negative');
+  document.getElementById('ks-final').textContent = finalBalance >= 0 ? 'Positive ending balance' : 'Portfolio exhausted';
+
+  if (depletionAge) {
+    document.getElementById('kv-depletion').textContent = 'Age ' + depletionAge;
+    document.getElementById('ks-depletion').textContent = 'Fund depletes at this age';
+    kiDepl.className = 'kpi negative';
+  } else {
+    document.getElementById('kv-depletion').textContent = 'Age ' + (startAge + totalYears - 1) + '+';
+    document.getElementById('ks-depletion').textContent = 'Survives full term';
+    kiDepl.className = 'kpi positive';
+  }
+
+  document.getElementById('kv-income').textContent = fmtK(totalNetIncome);
+  document.getElementById('ks-income').textContent = 'Across ' + totalYears + ' years';
+
+  document.getElementById('kv-reinvested').textContent = fmtK(totalReinvested);
+  document.getElementById('ks-reinvested').textContent = reinvest ? 'Surplus added back' : 'Reinvestment off';
+
+  // ── Charts ───────────────────────────────────
+  const labels = rows.map(r => 'Age ' + r.age);
+  const balData = rows.map(r => Math.max(r.closing, 0));
+  const balDataNeg = rows.map(r => Math.min(r.closing, 0));
+  const p1Bal = rows.map(r => r.phase === 'Phase 1' ? Math.max(r.closing, 0) : null);
+  const p2Bal = rows.map(r => r.phase === 'Phase 2' ? Math.max(r.closing, 0) : null);
+  const deplBal = rows.map(r => r.depleted ? Math.abs(Math.min(r.closing, 0)) : null);
+
+  const wdP1 = rows.map(r => r.phase === 'Phase 1' ? r.requiredGrossWD : null);
+  const wdP2 = rows.map(r => r.phase === 'Phase 2' ? r.requiredGrossWD : null);
+
+  if (balanceChart) balanceChart.destroy();
+  const ctx = document.getElementById('chart').getContext('2d');
+  balanceChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Phase 1', data: p1Bal, backgroundColor: 'rgba(26,122,138,0.75)', borderRadius: 3, barPercentage: 0.75 },
+        { label: 'Phase 2', data: p2Bal, backgroundColor: 'rgba(201,150,62,0.75)', borderRadius: 3, barPercentage: 0.75 },
+        { label: 'Depleted', data: deplBal, backgroundColor: 'rgba(192,57,43,0.6)', borderRadius: 3, barPercentage: 0.75 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: (c) => ' ' + fmt(c.raw) }
+      }},
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9, family: 'DM Sans' }, color: '#9AAABF', maxTicksLimit: 15 } },
+        y: { stacked: true, grid: { color: '#E8ECF2' }, ticks: { font: { size: 9, family: 'DM Sans' }, color: '#9AAABF', callback: v => '£' + (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+
+  if (withdrawalChart) withdrawalChart.destroy();
+  const ctx2 = document.getElementById('chart2').getContext('2d');
+  withdrawalChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Phase 1 Withdrawal', data: wdP1, backgroundColor: 'rgba(26,122,138,0.7)', borderRadius: 3, barPercentage: 0.75 },
+        { label: 'Phase 2 Withdrawal', data: wdP2, backgroundColor: 'rgba(201,150,62,0.7)', borderRadius: 3, barPercentage: 0.75 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: (c) => ' ' + fmt(c.raw) }
+      }},
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 9, family: 'DM Sans' }, color: '#9AAABF', maxTicksLimit: 15 } },
+        y: { grid: { color: '#E8ECF2' }, ticks: { font: { size: 9, family: 'DM Sans' }, color: '#9AAABF', callback: v => '£' + (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+
+  // ── Table ────────────────────────────────────
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    if (r.depleted) tr.classList.add('depleted');
+    else if (r.phase === 'Phase 2') tr.classList.add('phase2-row');
+
+    const phaseBadge = r.depleted
+      ? '<span class="phase-badge depleted-badge">Depleted</span>'
+      : r.phase === 'Phase 2'
+        ? '<span class="phase-badge phase2-badge">Phase 2</span>'
+        : '<span class="phase-badge phase1-badge">Phase 1</span>';
+
+    tr.innerHTML = `
+      <td>Yr ${r.yr} (Age ${r.age})</td>
+      <td>${phaseBadge}</td>
+      <td>${fmt(r.opening)}</td>
+      <td>${fmt(r.targetNetSpend)}</td>
+      <td>${fmt(r.spNet)}</td>
+      <td>${fmt(r.requiredGrossWD)}</td>
+      <td>${fmt(r.investReturn)}</td>
+      <td style="font-weight:600;color:${r.closing < 0 ? 'var(--red)' : 'var(--navy)'}">${fmt(r.closing)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
+
+// Run on load
+calculate();
 </script>
-
 </body>
 </html>
